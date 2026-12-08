@@ -9,84 +9,19 @@ import {
   PlusCircle,
   Play,
   HelpCircle,
-  Gamepad2,
+  Film,
   Sparkles,
-  Info
+  Info,
+  Clapperboard,
+  Star
 } from 'lucide-react';
 import './App.css';
 
-// Default games preloaded for the user
-const DEFAULT_GAMES: Game[] = [
-  {
-    id: 'default-game-grocery',
-    name: 'Feud Essentials (10-Answer Rounds)',
-    rounds: [
-      {
-        id: 'round-grocery',
-        question: 'Name something you buy at a grocery store.',
-        answers: [
-          { id: '1', text: 'Milk', points: 25, revealed: false },
-          { id: '2', text: 'Bread', points: 18, revealed: false },
-          { id: '3', text: 'Eggs', points: 15, revealed: false },
-          { id: '4', text: 'Bananas / Fruits', points: 12, revealed: false },
-          { id: '5', text: 'Vegetables', points: 9, revealed: false },
-          { id: '6', text: 'Cheese', points: 7, revealed: false },
-          { id: '7', text: 'Toilet Paper', points: 5, revealed: false },
-          { id: '8', text: 'Chips / Snacks', points: 4, revealed: false },
-          { id: '9', text: 'Chicken / Meat', points: 3, revealed: false },
-          { id: '10', text: 'Ice Cream', points: 2, revealed: false }
-        ]
-      },
-      {
-        id: 'round-late-work',
-        question: 'Name something that might make a person late for work.',
-        answers: [
-          { id: '11', text: 'Traffic Jam', points: 30, revealed: false },
-          { id: '12', text: 'Oversleeping / Alarm Failed', points: 24, revealed: false },
-          { id: '13', text: 'Car Trouble', points: 15, revealed: false },
-          { id: '14', text: 'Getting Kids Ready', points: 9, revealed: false },
-          { id: '15', text: 'Bad Weather', points: 7, revealed: false },
-          { id: '16', text: 'Lost Car Keys', points: 5, revealed: false },
-          { id: '17', text: 'Coffee Run', points: 4, revealed: false },
-          { id: '18', text: 'Spilling Drink On Clothes', points: 3, revealed: false },
-          { id: '19', text: 'Missed Bus / Train', points: 2, revealed: false },
-          { id: '20', text: 'Forgot Wallet / Phone', points: 1, revealed: false }
-        ]
-      }
-    ]
-  },
-  {
-    id: 'default-game-favorites',
-    name: 'Family Classics (Standard Rounds)',
-    rounds: [
-      {
-        id: 'round-closet',
-        question: 'Name something you might find in a closet.',
-        answers: [
-          { id: '21', text: 'Hangers', points: 35, revealed: false },
-          { id: '22', text: 'Shoes', points: 24, revealed: false },
-          { id: '23', text: 'Coats / Jackets', points: 18, revealed: false },
-          { id: '24', text: 'Storage Boxes', points: 11, revealed: false },
-          { id: '25', text: 'Dust Rabbits', points: 6, revealed: false },
-          { id: '26', text: 'Vacuum Cleaner', points: 4, revealed: false },
-          { id: '27', text: 'Umbrella', points: 2, revealed: false }
-        ]
-      },
-      {
-        id: 'round-nervous',
-        question: 'Name something people do when they are nervous.',
-        answers: [
-          { id: '28', text: 'Bite Nails', points: 40, revealed: false },
-          { id: '29', text: 'Sweat / Perspire', points: 20, revealed: false },
-          { id: '30', text: 'Fidget / Shake Hands', points: 15, revealed: false },
-          { id: '31', text: 'Stutter / Talk Fast', points: 10, revealed: false },
-          { id: '32', text: 'Pace Around', points: 8, revealed: false },
-          { id: '33', text: 'Avoid Eye Contact', points: 7, revealed: false }
-        ]
-      }
-    ]
-  }
-];
+// Import the CineFeud game data from the Excel sheet
+import cineFuedData from './data/cinefeud-game.json';
+
+// Type assertion for imported JSON
+const CINEFEUD_GAME: Game = cineFuedData as Game;
 
 function App() {
   const [view, setView] = useState<'landing' | 'play' | 'host' | 'creator'>('landing');
@@ -94,22 +29,28 @@ function App() {
   const [selectedGame, setSelectedGame] = useState<Game | null>(null);
   const [showGuide, setShowGuide] = useState(false);
 
-  // Load games from localStorage or preload
+  // Load games — always include CineFeud as the primary game
   useEffect(() => {
-    let loadedGames = DEFAULT_GAMES;
+    // Always use the CineFeud game as first/default
     const saved = localStorage.getItem('family_feud_games');
+    let loadedGames: Game[] = [CINEFEUD_GAME];
+
     if (saved) {
       try {
-        loadedGames = JSON.parse(saved);
+        const parsed: Game[] = JSON.parse(saved);
+        // Keep CineFeud as first, add any other custom games (excluding old cinefeud id)
+        const others = parsed.filter(g => g.id !== 'cinefeud-vitsion');
+        loadedGames = [CINEFEUD_GAME, ...others];
       } catch (e) {
         console.error('Failed to parse saved games', e);
       }
-    } else {
-      localStorage.setItem('family_feud_games', JSON.stringify(DEFAULT_GAMES));
     }
+
+    // Always persist updated list
+    localStorage.setItem('family_feud_games', JSON.stringify(loadedGames));
     setGames(loadedGames);
 
-    // Check URL parameters for direct multi-screen launches (?view=host or ?view=play)
+    // Check URL parameters for direct multi-screen launches
     const params = new URLSearchParams(window.location.search);
     const viewParam = params.get('view');
     const gameIdParam = params.get('gameId');
@@ -136,7 +77,7 @@ function App() {
       updated = [...games];
       updated[existingIdx] = gameToSave;
     } else {
-      updated = [gameToSave, ...games];
+      updated = [...games, gameToSave];
     }
     setGames(updated);
     localStorage.setItem('family_feud_games', JSON.stringify(updated));
@@ -152,13 +93,11 @@ function App() {
     setView('host');
   };
 
-  // Open audience stage in a new window/tab for the projector/TV
   const handleOpenAudienceWindow = (gameId: string) => {
     const url = `${window.location.origin}${window.location.pathname}?view=play&gameId=${gameId}`;
     window.open(url, 'FeudPublicBoard', 'width=1280,height=800');
   };
 
-  // Open host remote in a new window/tab for the host laptop
   const handleOpenHostWindow = (gameId: string) => {
     const url = `${window.location.origin}${window.location.pathname}?view=host&gameId=${gameId}`;
     window.open(url, 'FeudHostRemote', 'width=1100,height=800');
@@ -166,20 +105,20 @@ function App() {
 
   return (
     <div className="min-h-screen">
-      
+
       {/* ========================================================
           1. MAIN LOBBY PAGE
           ======================================================== */}
       {view === 'landing' && (
         <div className="lobby-container">
-          
+
           {/* Top Nav Bar */}
           <nav className="lobby-nav">
             <div className="lobby-nav-brand" onClick={() => setView('landing')}>
               <div className="lobby-logo-badge">
-                <Gamepad2 size={22} />
+                <Clapperboard size={22} />
               </div>
-              <span className="lobby-brand-text">FAMILY FEUD LIVE</span>
+              <span className="lobby-brand-text">VITSION'S CINEFEUD</span>
             </div>
 
             <div className="lobby-nav-links">
@@ -198,24 +137,36 @@ function App() {
             </div>
           </nav>
 
-          {/* Hero Section with Glowing 3D Marquee Title */}
+          {/* Hero Section */}
           <header className="lobby-hero">
             <div className="lobby-badge-strip">
-              <Sparkles size={14} /> LIVE TV GAME SHOW SIMULATOR
+              <Sparkles size={14} /> CINEMA-THEMED LIVE GAME SHOW
             </div>
 
-            <h1 className="feud-marquee-title">
-              FAMILY FEUD
-            </h1>
+            <div className="cinefeud-hero-logo">
+              <div className="cinefeud-vitsion-sub">VITSION'S</div>
+              <h1 className="feud-marquee-title cinefeud-title">
+                CINEFEUD
+              </h1>
+              <div className="cinefeud-stars-row">
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <span className="cinefeud-tagline">THE ULTIMATE CINEMA SURVEY SHOWDOWN</span>
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+                <Star size={14} fill="currentColor" />
+              </div>
+            </div>
 
             <p className="lobby-hero-desc">
-              Host the ultimate survey challenge at home! Designed for party projectors and TV screens with an authentic Steve Harvey era set, live ding sounds, buzzer strikes, and a private host controller.
+              How well do you know your movies? 21 cinematic rounds loaded from the master survey sheet — covering Kollywood, Bollywood, Hollywood and beyond!
             </p>
           </header>
 
           {/* The 3 Core Feature Action Cards */}
           <section className="lobby-action-grid">
-            
+
             {/* Card 1: Projector Audience Screen */}
             <div className="lobby-card lobby-card-tv">
               <div>
@@ -224,12 +175,12 @@ function App() {
                 </div>
                 <h2 className="lobby-card-title">1. Audience Screen (TV)</h2>
                 <p className="lobby-card-desc">
-                  Full-screen Steve Harvey studio set for your TV or Projector. Shows only the iconic board, question, scores, and buzzers. <strong>Zero spoilers for the audience!</strong>
+                  Full-screen cinematic studio set for your TV or Projector. Shows the iconic board, question, scores, and buzzers. <strong>Zero spoilers for the audience!</strong>
                 </p>
               </div>
 
               <button
-                onClick={() => handlePlayOnAudienceStage(games[0] || DEFAULT_GAMES[0])}
+                onClick={() => handlePlayOnAudienceStage(games[0] || CINEFEUD_GAME)}
                 className="lobby-card-btn btn-primary"
               >
                 <Play size={18} /> Launch Audience Screen
@@ -249,7 +200,7 @@ function App() {
               </div>
 
               <button
-                onClick={() => handleOpenHostRemote(games[0] || DEFAULT_GAMES[0])}
+                onClick={() => handleOpenHostRemote(games[0] || CINEFEUD_GAME)}
                 className="lobby-card-btn btn-secondary"
                 style={{ borderColor: 'rgba(245, 158, 11, 0.4)', color: '#fbbf24' }}
               >
@@ -265,7 +216,7 @@ function App() {
                 </div>
                 <h2 className="lobby-card-title">3. Visual Board Creator</h2>
                 <p className="lobby-card-desc">
-                  Build your own custom survey decks with questions and answers. <strong>No Excel or spreadsheets needed!</strong> Includes ready-to-use party templates.
+                  Build your own custom survey decks with questions and answers. <strong>No Excel needed!</strong> Includes ready-to-use party templates.
                 </p>
               </div>
 
@@ -283,7 +234,10 @@ function App() {
           {/* Ready-to-Play Survey Decks Grid */}
           <section className="lobby-decks-section">
             <div className="section-header-row">
-              <h3 className="section-title">Available Survey Decks ({games.length})</h3>
+              <h3 className="section-title">
+                <Film size={18} style={{ display: 'inline', marginRight: '8px', verticalAlign: 'middle' }} />
+                Available Survey Decks ({games.length})
+              </h3>
               <button
                 onClick={() => setShowGuide(!showGuide)}
                 className="btn-secondary"
@@ -324,9 +278,12 @@ function App() {
 
             <div className="decks-grid">
               {games.map((g) => (
-                <div key={g.id} className="deck-item-card">
+                <div key={g.id} className={`deck-item-card ${g.id === 'cinefeud-vitsion' ? 'deck-item-featured' : ''}`}>
                   <div className="deck-header-info">
-                    <h4 className="deck-name">{g.name}</h4>
+                    <h4 className="deck-name">
+                      {g.id === 'cinefeud-vitsion' && <Film size={15} style={{ display: 'inline', marginRight: '6px', color: '#fbbf24' }} />}
+                      {g.name}
+                    </h4>
                     <span className="deck-badge">{g.rounds.length} ROUNDS</span>
                   </div>
 
@@ -352,8 +309,8 @@ function App() {
           </section>
 
           {/* Footer */}
-          <footer style={{ textAlign: 'center', padding: '30px 20px', color: '#64748b', fontSize: '0.8rem' }}>
-            Family Feud Game Show Simulator • Authentic Steve Harvey Era TV Studio Design • Dual-Screen Ready
+          <footer style={{ textAlign: 'center', padding: '30px 20px', color: '#64748b', fontSize: '0.8rem', fontFamily: "'Rajdhani', sans-serif", letterSpacing: '0.1em' }}>
+            VITSION'S CINEFEUD • Cinema Survey Game Show • Powered by Real Survey Data
           </footer>
 
         </div>

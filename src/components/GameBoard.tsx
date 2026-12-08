@@ -1,7 +1,13 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import type { Game, QuestionRound, Team } from '../types';
 import { playDing, playBuzz, playWin, playFaceoffBuzzer } from '../utils/audio';
-import { subscribeToSync, broadcastMessage } from '../utils/sync';
+import {
+  subscribeToSync,
+  broadcastMessage,
+  loadActiveState,
+  saveActiveState,
+  type ActiveGameSyncState
+} from '../utils/sync';
 import { RefreshCw, ChevronLeft, ChevronRight, Award, ArrowLeft, ExternalLink, Sliders } from 'lucide-react';
 
 interface GameBoardProps {
@@ -11,47 +17,113 @@ interface GameBoardProps {
 }
 
 export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRemote }) => {
-  const [currentRoundIdx, setCurrentRoundIdx] = useState(0);
-  const [roundScore, setRoundScore] = useState(0);
-  const [strikes, setStrikes] = useState(0);
+  const initialSaved = useRef(loadActiveState(game.id));
+
+  const [currentRoundIdx, setCurrentRoundIdx] = useState<number>(
+    initialSaved.current?.currentRoundIdx ?? 0
+  );
+  const [roundScore, setRoundScore] = useState<number>(
+    initialSaved.current?.roundScore ?? 0
+  );
+  const [strikes, setStrikes] = useState<number>(
+    initialSaved.current?.strikes ?? 0
+  );
   const [showStrikeOverlay, setShowStrikeOverlay] = useState(false);
   const [strikeOverlayCount, setStrikeOverlayCount] = useState(0);
   const [shakeScreen, setShakeScreen] = useState(false);
   const [guess, setGuess] = useState('');
 
   // Teams State
-  const [teamA, setTeamA] = useState<Team>({ name: 'HARVEY', score: 66 });
-  const [teamB, setTeamB] = useState<Team>({ name: 'BROADOUS', score: 100 });
-  const [editingTeam, setEditingTeam] = useState<'A' | 'B' | null>(null);
+  const [teamA, setTeamA] = useState<Team>({
+    name: initialSaved.current?.teamAName ?? 'TEAM 1',
+    score: (initialSaved.current?.teamAScore === 66 ? 0 : initialSaved.current?.teamAScore) ?? 0
+  });
+  const [teamB, setTeamB] = useState<Team>({
+    name: initialSaved.current?.teamBName ?? 'TEAM 2',
+    score: (initialSaved.current?.teamBScore === 100 ? 0 : initialSaved.current?.teamBScore) ?? 0
+  });
 
   // Active question rounds
-  const [rounds, setRounds] = useState<QuestionRound[]>([]);
+  const [rounds, setRounds] = useState<QuestionRound[]>(() => {
+    if (!game || !game.rounds) return [];
+    const saved = initialSaved.current;
+    return game.rounds.map((r, rIdx) => ({
+      ...r,
+      answers: r.answers.map((a, aIdx) => ({
+        ...a,
+        revealed: Boolean(saved?.revealedByRound?.[rIdx]?.[aIdx])
+      }))
+    }));
+  });
 
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Initialize rounds when game changes
-  useEffect(() => {
-    if (game && game.rounds.length > 0) {
-      const clonedRounds = game.rounds.map((r) => ({
-        ...r,
-        answers: r.answers.map((a) => ({ ...a, revealed: false })),
-      }));
-      setRounds(clonedRounds);
-      setCurrentRoundIdx(0);
-      setRoundScore(0);
-      setStrikes(0);
-    }
-  }, [game]);
+  // Helper to construct active state
+  const buildActiveState = useCallback((): ActiveGameSyncState => {
+    const revealedMap: Record<number, boolean[]> = {};
+    rounds.forEach((r, rIdx) => {
+      revealedMap[rIdx] = r.answers.map((a) => a.revealed);
+    });
+    return {
+      gameId: game.id,
+      currentRoundIdx,
+      revealedByRound: revealedMap,
+      teamAScore: teamA.score,
+      teamBScore: teamB.score,
+      teamAName: teamA.name,
+      teamBName: teamB.name,
+      roundScore,
+      strikes,
+      timestamp: Date.now()
+    };
+  }, [game.id, currentRoundIdx, rounds, teamA, teamB, roundScore, strikes]);
 
-  // Subscribe to real-time events from the Host Remote
+  const activeStateRef = useRef<ActiveGameSyncState>(buildActiveState());
   useEffect(() => {
+    activeStateRef.current = buildActiveState();
+    if (rounds.length > 0) {
+      saveActiveState(activeStateRef.current);
+    }
+  }, [buildActiveState, rounds.length]);
+
+  // Subscribe to real-time events from the Host Remote & handshake
+  useEffect(() => {
+    // Request state from active Host if already open
+    broadcastMessage({ type: 'REQUEST_STATE', gameId: game.id });
+
     const unsubscribe = subscribeToSync((msg) => {
-      if (msg.type === 'REVEAL_ANSWER') {
+      if (msg.type === 'REQUEST_STATE') {
+        // Host requested state -> reply with our full live state
+        broadcastMessage({
+          type: 'FULL_STATE',
+          state: activeStateRef.current
+        });
+      } else if (msg.type === 'FULL_STATE') {
+        if (msg.state.gameId === game.id) {
+          setCurrentRoundIdx(msg.state.currentRoundIdx);
+          setRoundScore(msg.state.roundScore);
+          setStrikes(msg.state.strikes);
+          setTeamA({ name: msg.state.teamAName, score: msg.state.teamAScore });
+          setTeamB({ name: msg.state.teamBName, score: msg.state.teamBScore });
+          setRounds((prev) => {
+            return prev.map((r, rIdx) => ({
+              ...r,
+              answers: r.answers.map((a, aIdx) => ({
+                ...a,
+                revealed: Boolean(msg.state.revealedByRound?.[rIdx]?.[aIdx])
+              }))
+            }));
+          });
+        }
+      } else if (msg.type === 'REVEAL_ANSWER') {
         setCurrentRoundIdx(msg.roundIdx);
         setRounds((prevRounds) => {
           if (!prevRounds[msg.roundIdx]) return prevRounds;
           const updated = [...prevRounds];
           if (updated[msg.roundIdx].answers[msg.answerIdx]) {
+            if (!updated[msg.roundIdx].answers[msg.answerIdx].revealed) {
+              playDing();
+            }
             updated[msg.roundIdx].answers[msg.answerIdx].revealed = true;
           }
           return updated;
@@ -85,7 +157,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
         setTeamB((prev) => ({ ...prev, name: msg.teamBName }));
       } else if (msg.type === 'CHANGE_ROUND') {
         setCurrentRoundIdx(msg.roundIdx);
-        setRoundScore(0);
         setStrikes(0);
       } else if (msg.type === 'RESET_ROUND') {
         setRounds((prev) => {
@@ -107,7 +178,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
     });
 
     return unsubscribe;
-  }, []);
+  }, [game.id]);
 
   const currentRound = rounds[currentRoundIdx];
 
@@ -246,7 +317,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
     if (currentRoundIdx > 0) {
       const nextIdx = currentRoundIdx - 1;
       setCurrentRoundIdx(nextIdx);
-      setRoundScore(0);
       setStrikes(0);
       broadcastMessage({ type: 'CHANGE_ROUND', roundIdx: nextIdx });
     }
@@ -256,7 +326,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
     if (currentRoundIdx < rounds.length - 1) {
       const nextIdx = currentRoundIdx + 1;
       setCurrentRoundIdx(nextIdx);
-      setRoundScore(0);
       setStrikes(0);
       broadcastMessage({ type: 'CHANGE_ROUND', roundIdx: nextIdx });
     }
@@ -288,9 +357,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
     );
   }
 
-  // Format slots (standard 8 slots or 10 slots)
-  const totalSlots = Math.max(8, Math.ceil(currentRound.answers.length / 2) * 2);
-  const halfLength = totalSlots / 2;
+  // Always show exactly 10 slots (5 rows × 2 columns)
+  const TOTAL_SLOTS = 10;
+  const halfLength = TOTAL_SLOTS / 2; // 5
 
   const leftSlots = Array.from({ length: halfLength }, (_, i) => {
     return currentRound.answers[i] || null;
@@ -316,9 +385,16 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
 
       {/* Top Broadcast Control Bar */}
       <div className="broadcast-top-bar">
-        <button onClick={onBack} className="broadcast-exit-btn">
-          <ArrowLeft size={16} /> Exit Studio
-        </button>
+        <div className="flex items-center gap-3">
+          <button onClick={onBack} className="broadcast-exit-btn">
+            <ArrowLeft size={16} /> Exit Studio
+          </button>
+          
+          <div className="sync-live-badge hidden sm:flex">
+            <span className="live-dot" />
+            <span>LIVE SYNC ACTIVE</span>
+          </div>
+        </div>
 
         <div className="broadcast-title-center">
           <span className="broadcast-deck-name">{game.name}</span>
@@ -355,57 +431,9 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
         <div className="stage-grid">
           
           {/* ========================================================
-              LEFT TEAM PODIUM (e.g. HARVEY)
-              ======================================================== */}
-          <div className="team-podium-column order-2 lg:order-1">
-            <div className="team-arch">
-              {editingTeam === 'A' ? (
-                <input
-                  type="text"
-                  value={teamA.name}
-                  onChange={(e) => {
-                    const name = e.target.value.toUpperCase();
-                    setTeamA({ ...teamA, name });
-                    broadcastMessage({ type: 'UPDATE_TEAM_NAMES', teamAName: name, teamBName: teamB.name });
-                  }}
-                  onBlur={() => setEditingTeam(null)}
-                  autoFocus
-                  className="team-name-input-edit"
-                />
-              ) : (
-                <div
-                  onClick={() => setEditingTeam('A')}
-                  className="team-family-banner cursor-pointer hover:scale-105 transition-transform"
-                  title="Click to rename family"
-                >
-                  {teamA.name}
-                </div>
-              )}
-
-              {/* Team Desk with Score Display */}
-              <div className="team-podium-desk mt-6">
-                <span className="desk-score-label">FAMILY SCORE</span>
-                <div className="feud-score-bezel">
-                  <div className="feud-score-screen desk-score-screen">
-                    {teamA.score}
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleAwardPoints('A')}
-                  disabled={roundScore === 0}
-                  className={`award-bank-btn ${roundScore === 0 ? 'disabled' : 'btn-a-active'}`}
-                >
-                  <Award size={14} /> Award Bank ({roundScore})
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* ========================================================
               CENTER STAGE: THE ICONIC OVAL GAME BOARD
               ======================================================== */}
-          <div className="oval-board-column order-1 lg:order-2">
+          <div className="oval-board-column">
             
             <div className="oval-board-wrapper">
               
@@ -414,24 +442,6 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
                 <div className="feud-score-bezel">
                   <div className="feud-score-screen top-bank-screen">
                     {roundScore}
-                  </div>
-                </div>
-              </div>
-
-              {/* ATTACHED LEFT WING SCORE */}
-              <div className="feud-wing-left hidden md:block">
-                <div className="feud-score-bezel">
-                  <div className="feud-score-screen wing-screen">
-                    {teamA.score}
-                  </div>
-                </div>
-              </div>
-
-              {/* ATTACHED RIGHT WING SCORE */}
-              <div className="feud-wing-right hidden md:block">
-                <div className="feud-score-bezel">
-                  <div className="feud-score-screen wing-screen">
-                    {teamB.score}
                   </div>
                 </div>
               </div>
@@ -552,53 +562,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
 
           </div>
 
-          {/* ========================================================
-              RIGHT TEAM PODIUM (e.g. BROADOUS)
-              ======================================================== */}
-          <div className="team-podium-column order-3">
-            <div className="team-arch">
-              {editingTeam === 'B' ? (
-                <input
-                  type="text"
-                  value={teamB.name}
-                  onChange={(e) => {
-                    const name = e.target.value.toUpperCase();
-                    setTeamB({ ...teamB, name });
-                    broadcastMessage({ type: 'UPDATE_TEAM_NAMES', teamAName: teamA.name, teamBName: name });
-                  }}
-                  onBlur={() => setEditingTeam(null)}
-                  autoFocus
-                  className="team-name-input-edit"
-                />
-              ) : (
-                <div
-                  onClick={() => setEditingTeam('B')}
-                  className="team-family-banner cursor-pointer hover:scale-105 transition-transform"
-                  title="Click to rename family"
-                >
-                  {teamB.name}
-                </div>
-              )}
 
-              {/* Team Desk with Score Display */}
-              <div className="team-podium-desk mt-6">
-                <span className="desk-score-label">FAMILY SCORE</span>
-                <div className="feud-score-bezel">
-                  <div className="feud-score-screen desk-score-screen">
-                    {teamB.score}
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => handleAwardPoints('B')}
-                  disabled={roundScore === 0}
-                  className={`award-bank-btn ${roundScore === 0 ? 'disabled' : 'btn-b-active'}`}
-                >
-                  <Award size={14} /> Award Bank ({roundScore})
-                </button>
-              </div>
-            </div>
-          </div>
 
         </div>
       </div>
@@ -610,11 +574,12 @@ export const GameBoard: React.FC<GameBoardProps> = ({ game, onBack, onOpenHostRe
         <div className="floor-stage-rings" />
         <div className="floor-stage-wedge" />
 
-        {/* Central Floor Family Feud Logo Emblem */}
+        {/* Central Floor CineFeud Logo Emblem */}
         <div className="floor-logo-container">
           <div className="floor-logo-oval">
             <div className="floor-logo-text">
-              FAMILY FEUD
+              <span style={{ fontSize: '0.45em', display: 'block', letterSpacing: '0.15em', fontFamily: "'Cinzel', serif", opacity: 0.85 }}>VITSION'S</span>
+              CINEFEUD
             </div>
           </div>
         </div>

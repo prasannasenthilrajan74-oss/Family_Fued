@@ -1,0 +1,1392 @@
+{
+  "id": "cinefeud-vitsion",
+  "name": "VITSION'S CINEFEUD",
+  "rounds": [
+    {
+      "id": "round-q1",
+      "question": "Name a Disney movie that comes to mind.",
+      "answers": [
+        {
+          "id": "q1-a0",
+          "text": "Cars",
+          "points": 16,
+          "revealed": false
+        },
+        {
+          "id": "q1-a1",
+          "text": "Lion King",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q1-a2",
+          "text": "Frozen",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q1-a3",
+          "text": "Cinderella",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q1-a4",
+          "text": "alaadin",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q1-a5",
+          "text": "Aladdin",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q1-a6",
+          "text": "Tangled",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q1-a7",
+          "text": "Jungle Book",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q1-a8",
+          "text": "Ice Age",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q1-a9",
+          "text": "Zootopia",
+          "points": 5,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q2",
+      "question": "Name a movie that centres around friendship.",
+      "answers": [
+        {
+          "id": "q2-a0",
+          "text": "Nanban",
+          "points": 25,
+          "revealed": false
+        },
+        {
+          "id": "q2-a1",
+          "text": "3 Idiots",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q2-a2",
+          "text": "yeh jawaani hai deewani",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q2-a3",
+          "text": "Zindagi Na Milegi Dobara",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q2-a4",
+          "text": "Bangalore Days",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q2-a5",
+          "text": "Dil Chahta Hai",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q2-a6",
+          "text": "RRR",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q2-a7",
+          "text": "Thalapathi",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q2-a8",
+          "text": "Endrendrum Punnagai",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q2-a9",
+          "text": "Friends",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q3",
+      "question": "Name a movie made primarily for kids.",
+      "answers": [
+        {
+          "id": "q3-a0",
+          "text": "Puli",
+          "points": 16,
+          "revealed": false
+        },
+        {
+          "id": "q3-a1",
+          "text": "Pasanga 2",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q3-a2",
+          "text": "Toy Story",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q3-a3",
+          "text": "Cars",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q3-a4",
+          "text": "Finding Nemo",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q3-a5",
+          "text": "Kung Fu Panda",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q3-a6",
+          "text": "Frozen",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q3-a7",
+          "text": "Harry Potter",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q3-a8",
+          "text": "Home Alone",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q3-a9",
+          "text": "Despicable Me",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q4",
+      "question": "Name a women-centric movie.",
+      "answers": [
+        {
+          "id": "q4-a0",
+          "text": "Aram",
+          "points": 16,
+          "revealed": false
+        },
+        {
+          "id": "q4-a1",
+          "text": "Gargi",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q4-a2",
+          "text": "Queen",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q4-a3",
+          "text": "Gangubai Kathiawadi",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q4-a4",
+          "text": "36 Vayadhinile",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q4-a5",
+          "text": "English Vinglish",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q4-a6",
+          "text": "Kolamaavu Kokila",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q4-a7",
+          "text": "Kill Bill",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q4-a8",
+          "text": "Padmaavat",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q4-a9",
+          "text": "Piku",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q5",
+      "question": "Name a Hollywood director you would love to spend a day with.",
+      "answers": [
+        {
+          "id": "q5-a0",
+          "text": "Christopher Nolan",
+          "points": 25,
+          "revealed": false
+        },
+        {
+          "id": "q5-a1",
+          "text": "Quentin Tarantino",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q5-a2",
+          "text": "Martin Scorsese",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q5-a3",
+          "text": "Steven Spielberg",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q5-a4",
+          "text": "David Fincher",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q5-a5",
+          "text": "James Cameron",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q5-a6",
+          "text": "Stanley Kubrick",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q5-a7",
+          "text": "Zack Snyder",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q5-a8",
+          "text": "Jordan Peele",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q5-a9",
+          "text": "Russo Brothers",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q6",
+      "question": "Name a fantasy movie universe where you wouldn’t survive for even 10 minutes.",
+      "answers": [
+        {
+          "id": "q6-a0",
+          "text": "Avatar",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q6-a1",
+          "text": "Jurassic Park",
+          "points": 16,
+          "revealed": false
+        },
+        {
+          "id": "q6-a2",
+          "text": "stranger things",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q6-a3",
+          "text": "Marvel",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q6-a4",
+          "text": "IT",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q6-a5",
+          "text": "Train to Busan",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q6-a6",
+          "text": "Evil Dead",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q6-a7",
+          "text": "Mad Max",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q6-a8",
+          "text": "All of Us Are Dead",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q6-a9",
+          "text": "Game of Thrones",
+          "points": 3,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q7",
+      "question": "Name a movie that you think almost everyone in Tamil Nadu has watched at least once.",
+      "answers": [
+        {
+          "id": "q7-a0",
+          "text": "Ghilli",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q7-a1",
+          "text": "Nanban/3 Idiots",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q7-a2",
+          "text": "Baahubali",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q7-a3",
+          "text": "Enthiran",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q7-a4",
+          "text": "Thupakki",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q7-a5",
+          "text": "Mankaatha",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q7-a6",
+          "text": "titanic",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q7-a7",
+          "text": "avatar",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q7-a8",
+          "text": "Baasha",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q7-a9",
+          "text": "Kanchana",
+          "points": 5,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q8",
+      "question": "Name a movie that never fails to make you cry.",
+      "answers": [
+        {
+          "id": "q8-a0",
+          "text": "Sita Ramam",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q8-a1",
+          "text": "Kannathil Muthamittal",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q8-a2",
+          "text": "main vapaas aaunga",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q8-a3",
+          "text": "The Pursuit of Happyness",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q8-a4",
+          "text": "Mahanadi",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q8-a5",
+          "text": "Deiva Thirumgal",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q8-a6",
+          "text": "Meiyazhagan",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q8-a7",
+          "text": "Taare Zameen Par",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q8-a8",
+          "text": "Moondram Pirai",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q8-a9",
+          "text": "Lala Land",
+          "points": 5,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q9",
+      "question": "Name an actor you think is overrated.",
+      "answers": [
+        {
+          "id": "q9-a0",
+          "text": "Pradeep Ranganathan",
+          "points": 30,
+          "revealed": false
+        },
+        {
+          "id": "q9-a1",
+          "text": "Mahesh Babu",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q9-a2",
+          "text": "Balaya",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q9-a3",
+          "text": "Yash",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q9-a4",
+          "text": "Vijay",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q9-a5",
+          "text": "Siva Karthikeyan",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q9-a6",
+          "text": "Rajni",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q9-a7",
+          "text": "Rashmika",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q9-a8",
+          "text": "Dwayne Johnson",
+          "points": 4,
+          "revealed": false
+        },
+        {
+          "id": "q9-a9",
+          "text": "Sadie sink",
+          "points": 2,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q10",
+      "question": "Name a movie whose title has little or nothing to do with its actual story.",
+      "answers": [
+        {
+          "id": "q10-a0",
+          "text": "Ghilli",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q10-a1",
+          "text": "Beast",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q10-a2",
+          "text": "Mersal",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q10-a3",
+          "text": "Thug Life",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q10-a4",
+          "text": "Super Deluxe",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q10-a5",
+          "text": "Inception",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q10-a6",
+          "text": "Andhadhun",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q10-a7",
+          "text": "Barfi!",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q10-a8",
+          "text": "Reservoir Dogs",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q10-a9",
+          "text": "PK",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q11",
+      "question": "Name a Kollywood movie with an iconic/goated album.",
+      "answers": [
+        {
+          "id": "q11-a0",
+          "text": "Vaaranam Aayiram",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q11-a1",
+          "text": "3",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q11-a2",
+          "text": "Paiyaa",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q11-a3",
+          "text": "OK Kanmani",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q11-a4",
+          "text": "Vinnaithaandi Varuvaayaa",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q11-a5",
+          "text": "Kaththi",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q11-a6",
+          "text": "DC",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q11-a7",
+          "text": "Vanakkam Chennai",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q11-a8",
+          "text": "Ethir Neechal",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q11-a9",
+          "text": "Yeh Jawaani Hai Deewani",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q12",
+      "question": "Name a supporting character you would want as your best friend.",
+      "answers": [
+        {
+          "id": "q12-a0",
+          "text": "Paartha (Leo)",
+          "points": 22,
+          "revealed": false
+        },
+        {
+          "id": "q12-a1",
+          "text": "Baymax (Big Hero 6)",
+          "points": 16,
+          "revealed": false
+        },
+        {
+          "id": "q12-a2",
+          "text": "Ned Leeds (Spider-Man)",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q12-a3",
+          "text": "Amban (Aavesham)",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q12-a4",
+          "text": "Soori (Vennela Kishore)",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q12-a5",
+          "text": "Chandru (Anjaan)",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q12-a6",
+          "text": "Seenu (Thozha)",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q12-a7",
+          "text": "Genie (Aladdin)",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q12-a8",
+          "text": "Amal Davis (Bangalore Days)",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q12-a9",
+          "text": "Meiyazhagan",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q13",
+      "question": "Name a movie featuring an actor in a dual role.",
+      "answers": [
+        {
+          "id": "q13-a0",
+          "text": "Mersal",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q13-a1",
+          "text": "Maattrraan",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q13-a2",
+          "text": "24",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q13-a3",
+          "text": "Vaali",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q13-a4",
+          "text": "Jeans",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q13-a5",
+          "text": "Enthiran",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q13-a6",
+          "text": "Bigil",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q13-a7",
+          "text": "GOAT",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q13-a8",
+          "text": "Bade Miyan Chote Miyan",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q13-a9",
+          "text": "Dhoom 3",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q14",
+      "question": "Name a movie whose climax you would rewrite.",
+      "answers": [
+        {
+          "id": "q14-a0",
+          "text": "Leo",
+          "points": 18,
+          "revealed": false
+        },
+        {
+          "id": "q14-a1",
+          "text": "Amazing Spider-Man 2",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q14-a2",
+          "text": "Lover",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q14-a3",
+          "text": "Sita Ramam",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q14-a4",
+          "text": "Premam",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q14-a5",
+          "text": "96",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q14-a6",
+          "text": "Mouna Raagam",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q14-a7",
+          "text": "Avengers: Endgame",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q14-a8",
+          "text": "Titanic",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q14-a9",
+          "text": "Shah Jahan",
+          "points": 6,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q15",
+      "question": "You’ve just joined the MCU as a superhero. Which MCU character would you absolutely NOT want to fight?",
+      "answers": [
+        {
+          "id": "q15-a0",
+          "text": "Hulk",
+          "points": 30,
+          "revealed": false
+        },
+        {
+          "id": "q15-a1",
+          "text": "Thor",
+          "points": 25,
+          "revealed": false
+        },
+        {
+          "id": "q15-a2",
+          "text": "Scarlet Witch",
+          "points": 15,
+          "revealed": false
+        },
+        {
+          "id": "q15-a3",
+          "text": "Thanos",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q15-a4",
+          "text": "Ironman",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q15-a5",
+          "text": "Doom",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q15-a6",
+          "text": "Wolverine",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q15-a7",
+          "text": "Deadpool",
+          "points": 3,
+          "revealed": false
+        },
+        {
+          "id": "q15-a8",
+          "text": "Spider Man",
+          "points": 2,
+          "revealed": false
+        },
+        {
+          "id": "q15-a9",
+          "text": "Hawkeye",
+          "points": 1,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q16",
+      "question": "Name a movie that didn’t need a prequel or sequel.",
+      "answers": [
+        {
+          "id": "q16-a0",
+          "text": "Indian",
+          "points": 30,
+          "revealed": false
+        },
+        {
+          "id": "q16-a1",
+          "text": "Chandramukhi",
+          "points": 22,
+          "revealed": false
+        },
+        {
+          "id": "q16-a2",
+          "text": "Aranmanai",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q16-a3",
+          "text": "billa",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q16-a4",
+          "text": "Kanchana",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q16-a5",
+          "text": "Sardar",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q16-a6",
+          "text": "Pacific Rim",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q16-a7",
+          "text": "Bhool Bhulaiyaa 2",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q16-a8",
+          "text": "Matrix",
+          "points": 3,
+          "revealed": false
+        },
+        {
+          "id": "q16-a9",
+          "text": "Saami",
+          "points": 2,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q17",
+      "question": "Name a movie franchise with multiple installments.",
+      "answers": [
+        {
+          "id": "q17-a0",
+          "text": "Fast and Furious",
+          "points": 17,
+          "revealed": false
+        },
+        {
+          "id": "q17-a1",
+          "text": "MCU",
+          "points": 17,
+          "revealed": false
+        },
+        {
+          "id": "q17-a2",
+          "text": "harry potter",
+          "points": 17,
+          "revealed": false
+        },
+        {
+          "id": "q17-a3",
+          "text": "Kanchana",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q17-a4",
+          "text": "Aranmanai",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q17-a5",
+          "text": "LCU",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q17-a6",
+          "text": "Mission Impossible",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q17-a7",
+          "text": "star wars",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q17-a8",
+          "text": "Singam",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q17-a9",
+          "text": "Drishyam",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q18",
+      "question": "Name a sports-based movie.",
+      "answers": [
+        {
+          "id": "q18-a0",
+          "text": "MS Dhoni",
+          "points": 22,
+          "revealed": false
+        },
+        {
+          "id": "q18-a1",
+          "text": "Dangal",
+          "points": 20,
+          "revealed": false
+        },
+        {
+          "id": "q18-a2",
+          "text": "Bigil",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q18-a3",
+          "text": "F1",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q18-a4",
+          "text": "Sarpatta Parambarai",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q18-a5",
+          "text": "Kanaa",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q18-a6",
+          "text": "Jersey",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q18-a7",
+          "text": "Ford v Ferrari",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q18-a8",
+          "text": "Jeeva",
+          "points": 4,
+          "revealed": false
+        },
+        {
+          "id": "q18-a9",
+          "text": "Mandaadi",
+          "points": 3,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q19",
+      "question": "Name a movie where an animal plays an important role.",
+      "answers": [
+        {
+          "id": "q19-a0",
+          "text": "Kumki",
+          "points": 14,
+          "revealed": false
+        },
+        {
+          "id": "q19-a1",
+          "text": "Lion King",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q19-a2",
+          "text": "Life of Pi",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q19-a3",
+          "text": "Naaigal Jaakiradhai",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q19-a4",
+          "text": "777 Charlie",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q19-a5",
+          "text": "jungle book",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q19-a6",
+          "text": "jaws",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q19-a7",
+          "text": "Monster",
+          "points": 8,
+          "revealed": false
+        },
+        {
+          "id": "q19-a8",
+          "text": "Sheep Detectives",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q19-a9",
+          "text": "Shashank Redemption",
+          "points": 2,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q20",
+      "question": "Name a singer whose voice you wish you had.",
+      "answers": [
+        {
+          "id": "q20-a0",
+          "text": "Anirudh",
+          "points": 23,
+          "revealed": false
+        },
+        {
+          "id": "q20-a1",
+          "text": "Sid Sriram",
+          "points": 17,
+          "revealed": false
+        },
+        {
+          "id": "q20-a2",
+          "text": "arijit singh",
+          "points": 12,
+          "revealed": false
+        },
+        {
+          "id": "q20-a3",
+          "text": "Pradeep Kumar",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q20-a4",
+          "text": "Shreya Ghoshal",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q20-a5",
+          "text": "ARR",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q20-a6",
+          "text": "SPB",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q20-a7",
+          "text": "Chinmayi",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q20-a8",
+          "text": "Sakthi Shree",
+          "points": 4,
+          "revealed": false
+        },
+        {
+          "id": "q20-a9",
+          "text": "Karthik",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    },
+    {
+      "id": "round-q21",
+      "question": "Name a movie that was remade from another film.",
+      "answers": [
+        {
+          "id": "q21-a0",
+          "text": "Nanban",
+          "points": 26,
+          "revealed": false
+        },
+        {
+          "id": "q21-a1",
+          "text": "Jananayagan",
+          "points": 13,
+          "revealed": false
+        },
+        {
+          "id": "q21-a2",
+          "text": "Ghilli",
+          "points": 11,
+          "revealed": false
+        },
+        {
+          "id": "q21-a3",
+          "text": "aditya varma/kabir singh",
+          "points": 10,
+          "revealed": false
+        },
+        {
+          "id": "q21-a4",
+          "text": "Deiva Thirumagal",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q21-a5",
+          "text": "Pokkiri",
+          "points": 9,
+          "revealed": false
+        },
+        {
+          "id": "q21-a6",
+          "text": "departed",
+          "points": 7,
+          "revealed": false
+        },
+        {
+          "id": "q21-a7",
+          "text": "papanasam",
+          "points": 6,
+          "revealed": false
+        },
+        {
+          "id": "q21-a8",
+          "text": "Siruthai",
+          "points": 5,
+          "revealed": false
+        },
+        {
+          "id": "q21-a9",
+          "text": "Vidamuyarchi",
+          "points": 4,
+          "revealed": false
+        }
+      ]
+    }
+  ]
+}

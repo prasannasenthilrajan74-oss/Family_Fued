@@ -1,7 +1,13 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import type { Game, Team } from '../types';
 import { playDing, playBuzz, playWin, playFaceoffBuzzer } from '../utils/audio';
-import { broadcastMessage, subscribeToSync } from '../utils/sync';
+import {
+  broadcastMessage,
+  subscribeToSync,
+  loadActiveState,
+  saveActiveState,
+  type ActiveGameSyncState
+} from '../utils/sync';
 import {
   ExternalLink,
   ChevronLeft,
@@ -22,40 +28,104 @@ interface HostRemoteProps {
 }
 
 export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPublicBoard }) => {
-  const [currentRoundIdx, setCurrentRoundIdx] = useState(0);
-  const [roundScore, setRoundScore] = useState(0);
-  const [strikes, setStrikes] = useState(0);
-  const [revealedAnswers, setRevealedAnswers] = useState<boolean[]>([]);
+  // Load initial state from persisted active state if available
+  const initialState = useRef(loadActiveState(game.id));
+
+  const [currentRoundIdx, setCurrentRoundIdx] = useState<number>(
+    initialState.current?.currentRoundIdx ?? 0
+  );
+  const [roundScore, setRoundScore] = useState<number>(
+    initialState.current?.roundScore ?? 0
+  );
+  const [strikes, setStrikes] = useState<number>(
+    initialState.current?.strikes ?? 0
+  );
+
+  // Store revealed status per round so switching rounds never wipes revealed answers!
+  const [revealedByRound, setRevealedByRound] = useState<Record<number, boolean[]>>(
+    initialState.current?.revealedByRound ?? {}
+  );
 
   // Team states
-  const [teamA, setTeamA] = useState<Team>({ name: 'HARVEY', score: 66 });
-  const [teamB, setTeamB] = useState<Team>({ name: 'BROADOUS', score: 100 });
+  const [teamA, setTeamA] = useState<Team>({
+    name: initialState.current?.teamAName ?? 'TEAM 1',
+    score: (initialState.current?.teamAScore === 66 ? 0 : initialState.current?.teamAScore) ?? 0
+  });
+  const [teamB, setTeamB] = useState<Team>({
+    name: initialState.current?.teamBName ?? 'TEAM 2',
+    score: (initialState.current?.teamBScore === 100 ? 0 : initialState.current?.teamBScore) ?? 0
+  });
 
   const currentRound = game.rounds[currentRoundIdx];
 
-  // Initialize round revealed status
-  useEffect(() => {
-    if (currentRound) {
-      setRevealedAnswers(new Array(currentRound.answers.length).fill(false));
-      setRoundScore(0);
-      setStrikes(0);
-    }
-  }, [currentRoundIdx, currentRound]);
+  // Helper to get revealed array for the current round
+  const currentRevealed =
+    revealedByRound[currentRoundIdx] ||
+    (currentRound ? new Array(currentRound.answers.length).fill(false) : []);
 
-  // Listen to cross-window sync updates
+  // Ref to hold latest state for sync response without re-triggering effects
+  const latestStateRef = useRef<ActiveGameSyncState>({
+    gameId: game.id,
+    currentRoundIdx,
+    revealedByRound,
+    teamAScore: teamA.score,
+    teamBScore: teamB.score,
+    teamAName: teamA.name,
+    teamBName: teamB.name,
+    roundScore,
+    strikes,
+    timestamp: Date.now()
+  });
+
   useEffect(() => {
+    latestStateRef.current = {
+      gameId: game.id,
+      currentRoundIdx,
+      revealedByRound,
+      teamAScore: teamA.score,
+      teamBScore: teamB.score,
+      teamAName: teamA.name,
+      teamBName: teamB.name,
+      roundScore,
+      strikes,
+      timestamp: Date.now()
+    };
+    // Persist to localStorage on every change
+    saveActiveState(latestStateRef.current);
+  }, [game.id, currentRoundIdx, revealedByRound, teamA, teamB, roundScore, strikes]);
+
+  // Request state from any active GameBoard on initial mount & listen to sync events
+  useEffect(() => {
+    // Announce and request state handshake from projector screen
+    broadcastMessage({ type: 'REQUEST_STATE', gameId: game.id });
+
     const unsubscribe = subscribeToSync((msg) => {
-      if (msg.type === 'REVEAL_ANSWER' && msg.roundIdx === currentRoundIdx) {
-        setRevealedAnswers((prev) => {
-          const updated = [...prev];
-          updated[msg.answerIdx] = true;
-          return updated;
+      if (msg.type === 'REQUEST_STATE') {
+        // Projector screen just loaded or asked for state -> reply with full current state
+        broadcastMessage({
+          type: 'FULL_STATE',
+          state: latestStateRef.current
         });
-      } else if (msg.type === 'HIDE_ANSWER' && msg.roundIdx === currentRoundIdx) {
-        setRevealedAnswers((prev) => {
-          const updated = [...prev];
-          updated[msg.answerIdx] = false;
-          return updated;
+      } else if (msg.type === 'FULL_STATE') {
+        if (msg.state.gameId === game.id) {
+          setCurrentRoundIdx(msg.state.currentRoundIdx);
+          setRevealedByRound(msg.state.revealedByRound || {});
+          setTeamA({ name: msg.state.teamAName, score: msg.state.teamAScore });
+          setTeamB({ name: msg.state.teamBName, score: msg.state.teamBScore });
+          setRoundScore(msg.state.roundScore);
+          setStrikes(msg.state.strikes);
+        }
+      } else if (msg.type === 'REVEAL_ANSWER') {
+        setRevealedByRound((prev) => {
+          const roundArr = [...(prev[msg.roundIdx] || new Array(game.rounds[msg.roundIdx]?.answers.length || 0).fill(false))];
+          roundArr[msg.answerIdx] = true;
+          return { ...prev, [msg.roundIdx]: roundArr };
+        });
+      } else if (msg.type === 'HIDE_ANSWER') {
+        setRevealedByRound((prev) => {
+          const roundArr = [...(prev[msg.roundIdx] || new Array(game.rounds[msg.roundIdx]?.answers.length || 0).fill(false))];
+          roundArr[msg.answerIdx] = false;
+          return { ...prev, [msg.roundIdx]: roundArr };
         });
       } else if (msg.type === 'TRIGGER_STRIKE') {
         setStrikes(msg.count);
@@ -63,30 +133,47 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
         setStrikes(0);
       } else if (msg.type === 'CHANGE_ROUND') {
         setCurrentRoundIdx(msg.roundIdx);
+      } else if (msg.type === 'RESET_ROUND') {
+        setRevealedByRound((prev) => ({
+          ...prev,
+          [msg.roundIdx]: new Array(game.rounds[msg.roundIdx]?.answers.length || 0).fill(false)
+        }));
+        setStrikes(0);
+        setRoundScore(0);
       } else if (msg.type === 'UPDATE_SCORES') {
         setTeamA((prev) => ({ ...prev, score: msg.teamAScore }));
         setTeamB((prev) => ({ ...prev, score: msg.teamBScore }));
         setRoundScore(msg.roundScore);
+      } else if (msg.type === 'UPDATE_TEAM_NAMES') {
+        setTeamA((prev) => ({ ...prev, name: msg.teamAName }));
+        setTeamB((prev) => ({ ...prev, name: msg.teamBName }));
       }
     });
 
     return unsubscribe;
-  }, [currentRoundIdx]);
+  }, [game.id, game.rounds]);
 
   // Reveal or hide an answer
   const handleToggleReveal = (answerIdx: number) => {
     if (!currentRound) return;
     const ans = currentRound.answers[answerIdx];
-    const isCurrentlyRevealed = revealedAnswers[answerIdx];
+    const isCurrentlyRevealed = currentRevealed[answerIdx] ?? false;
 
-    const updated = [...revealedAnswers];
-    updated[answerIdx] = !isCurrentlyRevealed;
-    setRevealedAnswers(updated);
+    const updatedRoundArr = [...currentRevealed];
+    updatedRoundArr[answerIdx] = !isCurrentlyRevealed;
+
+    const newRevealedByRound = {
+      ...revealedByRound,
+      [currentRoundIdx]: updatedRoundArr
+    };
+    setRevealedByRound(newRevealedByRound);
 
     if (!isCurrentlyRevealed) {
       playDing();
       const newScore = roundScore + ans.points;
       setRoundScore(newScore);
+
+      broadcastMessage({ type: 'PLAY_SFX', sfx: 'ding' });
       broadcastMessage({ type: 'REVEAL_ANSWER', roundIdx: currentRoundIdx, answerIdx });
       broadcastMessage({
         type: 'UPDATE_SCORES',
@@ -95,8 +182,8 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
         roundScore: newScore
       });
 
-      // Check all revealed
-      if (updated.every(Boolean)) {
+      // Check if all revealed
+      if (updatedRoundArr.every(Boolean)) {
         setTimeout(() => {
           playWin();
           broadcastMessage({ type: 'PLAY_SFX', sfx: 'win' });
@@ -181,6 +268,7 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
     if (currentRoundIdx > 0) {
       const newIdx = currentRoundIdx - 1;
       setCurrentRoundIdx(newIdx);
+      setStrikes(0);
       broadcastMessage({ type: 'CHANGE_ROUND', roundIdx: newIdx });
     }
   };
@@ -189,13 +277,17 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
     if (currentRoundIdx < game.rounds.length - 1) {
       const newIdx = currentRoundIdx + 1;
       setCurrentRoundIdx(newIdx);
+      setStrikes(0);
       broadcastMessage({ type: 'CHANGE_ROUND', roundIdx: newIdx });
     }
   };
 
   const handleResetRound = () => {
     if (confirm('Reset this round? All revealed answers will hide.')) {
-      setRevealedAnswers(new Array(currentRound.answers.length).fill(false));
+      setRevealedByRound((prev) => ({
+        ...prev,
+        [currentRoundIdx]: new Array(currentRound.answers.length).fill(false)
+      }));
       setRoundScore(0);
       setStrikes(0);
       broadcastMessage({ type: 'RESET_ROUND', roundIdx: currentRoundIdx });
@@ -232,7 +324,7 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
           
           <div className="sync-live-badge">
             <span className="live-dot" />
-            <span>LIVE SYNC ACTIVE (DUAL-SCREEN READY)</span>
+            <span>LIVE SYNC ACTIVE (DUAL-SCREEN CONNECTED)</span>
           </div>
         </div>
 
@@ -276,7 +368,7 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
 
             <div className="answers-deck-grid">
               {currentRound.answers.map((ans, idx) => {
-                const isRevealed = revealedAnswers[idx];
+                const isRevealed = currentRevealed[idx] ?? false;
 
                 return (
                   <div
@@ -317,7 +409,7 @@ export const HostRemote: React.FC<HostRemoteProps> = ({ game, onBack, onOpenPubl
               <button
                 onClick={() => {
                   currentRound.answers.forEach((_, i) => {
-                    if (!revealedAnswers[i]) handleToggleReveal(i);
+                    if (!currentRevealed[i]) handleToggleReveal(i);
                   });
                 }}
                 className="btn-secondary text-xs font-bold py-2 px-4 rounded-lg"
